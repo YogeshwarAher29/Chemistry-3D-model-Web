@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membrane Filtration 3D Studio | UF, NF & RO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #030612;
+            --bg-surface: rgba(12, 18, 36, 0.72);
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --accent-uf: #00f0ff;
+            --accent-nf: #b84dff;
+            --accent-ro: #00ffa3;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.65;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, #0d1630 0%, #030612 75%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+            animation: floatOrb 18s infinite alternate ease-in-out;
+        }
+
+        .orb-1 { width: 550px; height: 550px; background: #00f0ff; top: -120px; left: -100px; }
+        .orb-2 { width: 600px; height: 600px; background: #b84dff; top: 38%; right: -150px; animation-delay: -6s; }
+        .orb-3 { width: 500px; height: 500px; background: #00ffa3; bottom: -100px; left: 20%; animation-delay: -12s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 60px) scale(1.12); }
+        }
+
+        /* Subtle Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        /* Sticky Top Nav */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(3, 6, 18, 0.75);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f0ff, #00ffa3);
+            box-shadow: 0 0 12px #00f0ff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border-glass);
+        }
+
+        /* Hero Header */
+        header {
+            text-align: center;
+            padding: 4.5rem 2rem 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            color: #7dd3fc;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
+
+        header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            line-height: 1.12;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #ffffff 15%, #00f0ff 50%, #b84dff 80%, #00ffa3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            max-width: 720px;
+            margin: 0 auto 2.2rem;
+            color: var(--text-secondary);
+            font-size: 1.08rem;
+        }
+
+        /* Molecular Legend Glass Pill */
+        .legend {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.4rem;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(14px);
+            padding: 0.9rem 1.8rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .mol-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5rem;
+        }
+
+        /* Glassmorphic Section Cards */
+        .process-section {
+            display: grid;
+            grid-template-columns: 1fr 1.28fr;
+            gap: 2.5rem;
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 2.5rem;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            align-items: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .process-section:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .process-section:nth-child(even) {
+            grid-template-columns: 1.28fr 1fr;
+        }
+
+        .process-section:nth-child(even) .canvas-wrapper {
+            order: -1;
+        }
+
+        @media (max-width: 1024px) {
+            .process-section, .process-section:nth-child(even) {
+                grid-template-columns: 1fr;
+                padding: 1.75rem;
+            }
+            .process-section:nth-child(even) .canvas-wrapper {
+                order: 0;
+            }
+            .nav-links { display: none; }
+        }
+
+        /* Info Column */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .uf-badge { background: rgba(0, 240, 255, 0.12); color: var(--accent-uf); border: 1px solid rgba(0, 240, 255, 0.3); }
+        .nf-badge { background: rgba(184, 77, 255, 0.12); color: var(--accent-nf); border: 1px solid rgba(184, 77, 255, 0.3); }
+        .ro-badge { background: rgba(0, 255, 163, 0.12); color: var(--accent-ro); border: 1px solid rgba(0, 255, 163, 0.3); }
+
+        .info-col h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.15rem;
+            margin-bottom: 0.9rem;
+            letter-spacing: -0.5px;
+        }
+
+        .info-col p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.98rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.6rem;
+        }
+
+        .spec-box {
+            background: rgba(3, 6, 18, 0.55);
+            padding: 1rem 1.15rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left-width: 3px;
+        }
+
+        .uf-border { border-left-color: var(--accent-uf); }
+        .nf-border { border-left-color: var(--accent-nf); }
+        .ro-border { border-left-color: var(--accent-ro); }
+
+        .spec-box span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 0.2rem;
+        }
+
+        .spec-box strong {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.12rem;
+            color: var(--text-primary);
+        }
+
+        .mechanism-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .mechanism-list li {
+            padding-left: 1.4rem;
+            position: relative;
+            font-size: 0.93rem;
+            color: #cbd5e1;
+        }
+
+        .mechanism-list li::before {
+            content: "◆";
+            font-size: 0.65rem;
+            position: absolute;
+            left: 0;
+            top: 0.35rem;
+            color: #64748b;
+        }
+
+        /* 3D Viewport Container + Fullscreen Support */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 490px;
+            background: radial-gradient(circle at center, #0b132b 0%, #030610 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+            user-select: none;
+        }
+
+        /* Native Fullscreen & CSS Fallback Fullscreen */
+        .canvas-wrapper:fullscreen,
+        .canvas-wrapper:-webkit-full-screen,
+        .canvas-wrapper.is-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        .canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Top HUD Bar inside 3D Viewport */
+        .hud-top {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .flow-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            background: rgba(5, 10, 24, 0.72);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .pill-feed { color: #fb7185; border-color: rgba(251, 113, 133, 0.3); }
+        .pill-permeate { color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }
+
+        .btn-fullscreen {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 6px 13px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .btn-fullscreen:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+        }
+
+        /* Live Telemetry Strip (shown prominently in Fullscreen & subtle in card) */
+        .telemetry-badge {
+            position: absolute;
+            top: 54px;
+            left: 14px;
+            background: rgba(5, 10, 24, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+            z-index: 4;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .telemetry-badge strong {
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Bottom Glass Control Dock */
+        .controls-dock {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            background: rgba(8, 13, 28, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 0.75rem 1.2rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.82rem;
+            z-index: 5;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .slider-label {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        input[type="range"] {
+            width: 115px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .btn-hud {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 5px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-hud:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-hud.active {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: #00f0ff;
+            color: #00f0ff;
+        }
+
+        .hint {
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+        }
+
+        .error-banner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(239, 68, 68, 0.92);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 20;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            border-top: 1px solid var(--border-glass);
+            background: rgba(3, 6, 18, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <div class="brand">
+            <span class="brand-dot"></span>
+            MEMBRANE<span style="color:#38bdf8;">3D</span> STUDIO
+        </div>
+        <div class="nav-links">
+            <a href="#sec-uf">01. Ultrafiltration</a>
+            <a href="#sec-nf">02. Nanofiltration</a>
+            <a href="#sec-ro">03. Reverse Osmosis</a>
+        </div>
+    </nav>
+
+    <header>
+        <div class="hero-pill">⚡ Real-Time Molecular &amp; Hydraulic Simulation</div>
+        <h1>Membrane Filtration Mechanics in 3D</h1>
+        <p>Inspect realistic multi-layer membrane architecture, tubular pore channels, hydration shells, and cross-flow fluid dynamics across Ultrafiltration, Nanofiltration, and Reverse Osmosis.</p>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span class="mol-icon" style="background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7); box-shadow: 0 0 10px #38bdf8;"></span>
+                H<sub>2</sub>O Molecule (Tri-Atomic)
+            </div>
+            <div class="legend-item">
+                <span class="mol-icon" style="background: radial-gradient(circle at 30% 30%, #fde68a, #d97706); box-shadow: 0 0 10px #f59e0b;"></span>
+                Monovalent Ion (Na<sup>+</sup> / Cl<sup>−</sup>)
+            </div>
+            <div class="legend-item">
+                <span class="mol-icon" style="background: radial-gradient(circle at 30% 30%, #e9d5ff, #7e22ce); box-shadow: 0 0 10px #a855f7;"></span>
+                Divalent Ion (Ca<sup>2+</sup> / Mg<sup>2+</sup>)
+            </div>
+            <div class="legend-item">
+                <span class="mol-icon" style="background: radial-gradient(circle at 30% 30%, #fecaca, #b91c1c); box-shadow: 0 0 10px #ef4444;"></span>
+                Bacteria &amp; Colloids
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- SECTION 1: ULTRAFILTRATION -->
+        <section class="process-section" id="sec-uf">
+            <div class="info-col">
+                <span class="badge uf-badge">Stage 01 • Asymmetric Pore Sieving</span>
+                <h2>Ultrafiltration (UF)</h2>
+                <p>Ultrafiltration uses an asymmetric polymeric membrane with an ultra-thin porous skin supported by open macro-void channels. Low hydraulic pressure drives water through the tubular pores while physically blocking bacteria, viruses, and suspended colloids.</p>
+                
+                <div class="specs-grid">
+                    <div class="spec-box uf-border">
+                        <span>Pore Diameter</span>
+                        <strong>0.01 – 0.1 µm</strong>
+                    </div>
+                    <div class="spec-box uf-border">
+                        <span>Feed Pressure</span>
+                        <strong>1 – 10 Bar (15–145 psi)</strong>
+                    </div>
+                </div>
+
+                <ul class="mechanism-list">
+                    <li><strong>Blocked (Retentate):</strong> Spiky organic colloids, bacteria, and viruses collide with the membrane surface and are swept upward/outward by tangential cross-flow.</li>
+                    <li><strong>Passed (Permeate):</strong> Bent tri-atomic H<sub>2</sub>O molecules alongside dissolved monovalent (Na<sup>+</sup>) and divalent (Ca<sup>2+</sup>) mineral ions travel freely through the pore channels.</li>
+                    <li><strong>Key Advantage:</strong> Retains beneficial natural minerals with minimal pumping energy.</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" id="wrap-uf">
+                <div class="hud-top">
+                    <div class="flow-pills">
+                        <span class="hud-pill pill-feed">◀ Feed / Cross-Flow Reject</span>
+                        <span class="hud-pill pill-permeate">Permeate (H<sub>2</sub>O + Minerals) ▶</span>
+                    </div>
+                    <button class="btn-fullscreen" data-target="wrap-uf">⛶ Full Screen</button>
+                </div>
+                <div class="telemetry-badge">
+                    <span>Rejection: <strong>Pathogens &amp; Colloids</strong></span>
+                    <span>Flux: <strong id="flux-uf">1.0x</strong></span>
+                </div>
+                <div class="error-banner" id="err-uf"></div>
+                <div class="canvas-container" id="canvas-uf"></div>
+                <div class="controls-dock">
+                    <div class="control-group">
+                        <label class="slider-label">
+                            Pressure:
+                            <input type="range" id="pressure-uf" min="0.2" max="2.5" step="0.1" value="1.0">
+                        </label>
+                        <button class="btn-hud" id="pause-uf">⏸ Pause</button>
+                        <button class="btn-hud" id="reset-uf">⟲ Reset View</button>
+                    </div>
+                    <span class="hint">Drag to Orbit • Scroll to Zoom • Double-Click Fullscreen</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: NANOFILTRATION -->
+        <section class="process-section" id="sec-nf">
+            <div class="info-col">
+                <span class="badge nf-badge">Stage 02 • Donnan Charge &amp; Nano-Pores</span>
+                <h2>Nanofiltration (NF)</h2>
+                <p>Nanofiltration combines sub-nanometer pore exclusion with a negatively charged active surface layer (the Donnan Effect). This electrostatic field repels larger multivalent hardness ions surrounded by bulky hydration shells while permitting smaller monovalent ions to pass.</p>
+                
+                <div class="specs-grid">
+                    <div class="spec-box nf-border">
+                        <span>Pore Diameter</span>
+                        <strong>1 – 10 nm (0.001–0.01 µm)</strong>
+                    </div>
+                    <div class="spec-box nf-border">
+                        <span>Feed Pressure</span>
+                        <strong>5 – 20 Bar (75–300 psi)</strong>
+                    </div>
+                </div>
+
+                <ul class="mechanism-list">
+                    <li><strong>Blocked (Retentate):</strong> Hydrated divalent hardness ions (Ca<sup>2+</sup>, Mg<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup>), pesticides, and bacteria are repelled at the charged membrane boundary.</li>
+                    <li><strong>Passed (Permeate):</strong> Individual H<sub>2</sub>O molecules and small monovalent ions (Na<sup>+</sup>, Cl<sup>−</sup>) navigate through the tight nanometer pore array.</li>
+                    <li><strong>Key Advantage:</strong> Softens hard water and strips organic pollutants at roughly half the pressure of Reverse Osmosis.</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" id="wrap-nf">
+                <div class="hud-top">
+                    <div class="flow-pills">
+                        <span class="hud-pill pill-feed">◀ Hard Water Feed</span>
+                        <span class="hud-pill pill-permeate">Softened Permeate ▶</span>
+                    </div>
+                    <button class="btn-fullscreen" data-target="wrap-nf">⛶ Full Screen</button>
+                </div>
+                <div class="telemetry-badge">
+                    <span>Rejection: <strong>Divalent Ca<sup>2+</sup>/Mg<sup>2+</sup></strong></span>
+                    <span>Flux: <strong id="flux-nf">1.0x</strong></span>
+                </div>
+                <div class="error-banner" id="err-nf"></div>
+                <div class="canvas-container" id="canvas-nf"></div>
+                <div class="controls-dock">
+                    <div class="control-group">
+                        <label class="slider-label">
+                            Pressure:
+                            <input type="range" id="pressure-nf" min="0.2" max="2.5" step="0.1" value="1.0">
+                        </label>
+                        <button class="btn-hud" id="pause-nf">⏸ Pause</button>
+                        <button class="btn-hud" id="reset-nf">⟲ Reset View</button>
+                    </div>
+                    <span class="hint">Drag to Orbit • Scroll to Zoom • Double-Click Fullscreen</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: REVERSE OSMOSIS -->
+        <section class="process-section" id="sec-ro">
+            <div class="info-col">
+                <span class="badge ro-badge">Stage 03 • Thin-Film Composite (TFC)</span>
+                <h2>Reverse Osmosis (RO)</h2>
+                <p>Reverse Osmosis employs a 3-layer Thin-Film Composite (TFC) architecture: a dense, non-porous cross-linked polyamide skin, a microporous polysulfone interlayer, and a structural polyester support web. High pressure drives pure H<sub>2</sub>O across via solution-diffusion.</p>
+                
+                <div class="specs-grid">
+                    <div class="spec-box ro-border">
+                        <span>Free-Volume Void</span>
+                        <strong>~0.1 nm (0.0001 µm)</strong>
+                    </div>
+                    <div class="spec-box ro-border">
+                        <span>Feed Pressure</span>
+                        <strong>10 – 80 Bar (150–1,200 psi)</strong>
+                    </div>
+                </div>
+
+                <ul class="mechanism-list">
+                    <li><strong>Blocked (Retentate):</strong> 99.5%+ of all hydrated monovalent salts (Na<sup>+</sup>, Cl<sup>−</sup>), divalent ions, heavy metals, and pathogens rebound into the high-salinity brine stream.</li>
+                    <li><strong>Passed (Permeate):</strong> Only pure H<sub>2</sub>O molecules dissolve into the dense polyamide polymer matrix and diffuse into the permeate collector.</li>
+                    <li><strong>Key Advantage:</strong> Achieves complete seawater desalination and ultra-pure water production.</li>
+                </ul>
+            </div>
+
+            <div class="canvas-wrapper" id="wrap-ro">
+                <div class="hud-top">
+                    <div class="flow-pills">
+                        <span class="hud-pill pill-feed">◀ High-Pressure Saline Feed</span>
+                        <span class="hud-pill pill-permeate">Ultra-Pure H<sub>2</sub>O Permeate ▶</span>
+                    </div>
+                    <button class="btn-fullscreen" data-target="wrap-ro">⛶ Full Screen</button>
+                </div>
+                <div class="telemetry-badge">
+                    <span>Rejection: <strong>99.5%+ All Dissolved Salts</strong></span>
+                    <span>Flux: <strong id="flux-ro">1.0x</strong></span>
+                </div>
+                <div class="error-banner" id="err-ro"></div>
+                <div class="canvas-container" id="canvas-ro"></div>
+                <div class="controls-dock">
+                    <div class="control-group">
+                        <label class="slider-label">
+                            Pressure:
+                            <input type="range" id="pressure-ro" min="0.2" max="2.5" step="0.1" value="1.0">
+                        </label>
+                        <button class="btn-hud" id="pause-ro">⏸ Pause</button>
+                        <button class="btn-hud" id="reset-ro">⟲ Reset View</button>
+                    </div>
+                    <span class="hint">Drag to Orbit • Scroll to Zoom • Double-Click Fullscreen</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Membrane3D Studio • Realistic WebGL Molecular &amp; Thin-Film Composite Simulation
+    </footer>
+
+    <!-- Load Three.js from unpkg CDN with fallback -->
+    <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof THREE === 'undefined') {
+                ['err-uf', 'err-nf', 'err-ro'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.style.display = 'block';
+                    el.innerHTML = '⚠️ <strong>Three.js failed to load.</strong><br>Please check your internet connection to load the 3D engine.';
+                });
+                return;
+            }
+
+            // Fullscreen Management (Native Fullscreen API + CSS Fallback)
+            document.querySelectorAll('.btn-fullscreen').forEach(btn => {
+                const targetId = btn.getAttribute('data-target');
+                const wrapper = document.getElementById(targetId);
+
+                function toggleFullscreen() {
+                    const isNativeFs = document.fullscreenElement === wrapper || document.webkitFullscreenElement === wrapper;
+                    const isCssFs = wrapper.classList.contains('is-fullscreen');
+
+                    if (!isNativeFs && !isCssFs) {
+                        if (wrapper.requestFullscreen) {
+                            wrapper.requestFullscreen().catch(() => {
+                                wrapper.classList.add('is-fullscreen');
+                                btn.innerHTML = '✕ Exit Full Screen';
+                            });
+                        } else if (wrapper.webkitRequestFullscreen) {
+                            wrapper.webkitRequestFullscreen();
+                        } else {
+                            wrapper.classList.add('is-fullscreen');
+                            btn.innerHTML = '✕ Exit Full Screen';
+                        }
+                    } else {
+                        if (document.exitFullscreen && document.fullscreenElement) {
+                            document.exitFullscreen();
+                        } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+                            document.webkitExitFullscreen();
+                        }
+                        wrapper.classList.remove('is-fullscreen');
+                        btn.innerHTML = '⛶ Full Screen';
+                    }
+                }
+
+                btn.addEventListener('click', toggleFullscreen);
+
+                // Double-click canvas to toggle fullscreen
+                wrapper.querySelector('.canvas-container').addEventListener('dblclick', toggleFullscreen);
+
+                document.addEventListener('fullscreenchange', () => {
+                    if (document.fullscreenElement === wrapper) {
+                        btn.innerHTML = '✕ Exit Full Screen';
+                    } else {
+                        wrapper.classList.remove('is-fullscreen');
+                        btn.innerHTML = '⛶ Full Screen';
+                    }
+                });
+            });
+
+            // Escape key fallback for CSS fullscreen
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.canvas-wrapper.is-fullscreen').forEach(w => {
+                        w.classList.remove('is-fullscreen');
+                        const b = w.querySelector('.btn-fullscreen');
+                        if (b) b.innerHTML = '⛶ Full Screen';
+                    });
+                }
+            });
+
+            // Helper: Build Realistic Tri-Atomic H2O Molecule (Oxygen + 2 Hydrogens)
+            function createWaterMolecule() {
+                const group = new THREE.Group();
+                const oMat = new THREE.MeshPhysicalMaterial({
+                    color: 0x0ea5e9,
+                    emissive: 0x0369a1,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.15,
+                    metalness: 0.1,
+                    clearcoat: 1.0
+                });
+                const hMat = new THREE.MeshPhysicalMaterial({
+                    color: 0xe0f2fe,
+                    roughness: 0.2,
+                    clearcoat: 0.8
+                });
+
+                const oxygen = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), oMat);
+                group.add(oxygen);
+
+                const hGeo = new THREE.SphereGeometry(0.052, 10, 10);
+                const h1 = new THREE.Mesh(hGeo, hMat);
+                h1.position.set(0.068, 0.055, 0);
+                const h2 = new THREE.Mesh(hGeo, hMat);
+                h2.position.set(-0.068, 0.055, 0);
+
+                group.add(h1, h2);
+                return group;
+            }
+
+            // Helper: Build Ion with Translucent Hydration Shell
+            function createHydratedIon(coreRadius, shellRadius, coreColor, shellColor) {
+                const group = new THREE.Group();
+                const coreMat = new THREE.MeshPhysicalMaterial({
+                    color: coreColor,
+                    emissive: coreColor,
+                    emissiveIntensity: 0.25,
+                    roughness: 0.2,
+                    metalness: 0.2
+                });
+                const core = new THREE.Mesh(new THREE.SphereGeometry(coreRadius, 14, 14), coreMat);
+                group.add(core);
+
+                const shellMat = new THREE.MeshPhysicalMaterial({
+                    color: shellColor,
+                    transparent: true,
+                    opacity: 0.28,
+                    roughness: 0.1,
+                    transmission: 0.4,
+                    depthWrite: false
+                });
+                const shell = new THREE.Mesh(new THREE.SphereGeometry(shellRadius, 16, 16), shellMat);
+                group.add(shell);
+
+                return group;
+            }
+
+            // Helper: Build Realistic Organic Bacteria / Colloid Cluster
+            function createColloidCluster() {
+                const group = new THREE.Group();
+                const bodyMat = new THREE.MeshStandardMaterial({
+                    color: 0xdc2626,
+                    roughness: 0.65,
+                    metalness: 0.1
+                });
+                const spikeMat = new THREE.MeshStandardMaterial({
+                    color: 0xf87171,
+                    roughness: 0.4
+                });
+
+                // Capsule-like organic body
+                const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 2), bodyMat);
+                core.scale.set(1.25, 0.9, 0.95);
+                group.add(core);
+
+                // Surface receptor spikes
+                const spikeGeo = new THREE.ConeGeometry(0.05, 0.18, 6);
+                const dirs = [
+                    [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
+                    [0, 0, 1], [0, 0, -1], [0.7, 0.7, 0], [-0.7, -0.7, 0],
+                    [0.7, 0, 0.7], [-0.7, 0, -0.7]
+                ];
+                dirs.forEach(([dx, dy, dz]) => {
+                    const spike = new THREE.Mesh(spikeGeo, spikeMat);
+                    const vec = new THREE.Vector3(dx, dy, dz).normalize();
+                    spike.position.copy(vec).multiplyScalar(0.35);
+                    spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vec);
+                    group.add(spike);
+                });
+
+                return group;
+            }
+
+            /**
+             * Main 3D Scene Builder
+             */
+            function createFiltrationScene(containerId, sliderId, pauseBtnId, resetBtnId, fluxId, errId, type) {
+                const container = document.getElementById(containerId);
+                const slider = document.getElementById(sliderId);
+                const pauseBtn = document.getElementById(pauseBtnId);
+                const resetBtn = document.getElementById(resetBtnId);
+                const fluxLabel = document.getElementById(fluxId);
+                const errBanner = document.getElementById(errId);
+
+                let pressureMultiplier = parseFloat(slider.value);
+                let isPaused = false;
+
+                slider.addEventListener('input', (e) => {
+                    pressureMultiplier = parseFloat(e.target.value);
+                    fluxLabel.textContent = pressureMultiplier.toFixed(1) + 'x';
+                });
+
+                pauseBtn.addEventListener('click', () => {
+                    isPaused = !isPaused;
+                    pauseBtn.textContent = isPaused ? '▶ Resume' : '⏸ Pause';
+                    pauseBtn.classList.toggle('active', isPaused);
+                });
+
+                const scene = new THREE.Scene();
+                scene.fog = new THREE.FogExp2(0x040711, 0.026);
+
+                const width = container.clientWidth || 640;
+                const height = container.clientHeight || 490;
+                const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 120);
+
+                // Spherical Orbit Camera
+                let camRadius = 13.8;
+                let camTheta = 0.38;
+                let camPhi = 1.24;
+                let isDragging = false;
+                let prevMouse = { x: 0, y: 0 };
+
+                function updateCameraPosition() {
+                    camPhi = Math.max(0.18, Math.min(Math.PI - 0.18, camPhi));
+                    camRadius = Math.max(5.5, Math.min(25, camRadius));
+                    camera.position.x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+                    camera.position.y = camRadius * Math.cos(camPhi);
+                    camera.position.z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+                    camera.lookAt(0, 0, 0);
+                }
+                updateCameraPosition();
+
+                container.addEventListener('pointerdown', (e) => {
+                    isDragging = true;
+                    prevMouse = { x: e.clientX, y: e.clientY };
+                });
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.clientX - prevMouse.x;
+                    const dy = e.clientY - prevMouse.y;
+                    camTheta -= dx * 0.0075;
+                    camPhi -= dy * 0.0075;
+                    prevMouse = { x: e.clientX, y: e.clientY };
+                    updateCameraPosition();
+                });
+
+                window.addEventListener('pointerup', () => {
+                    isDragging = false;
+                });
+
+                container.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    camRadius += e.deltaY * 0.01;
+                    updateCameraPosition();
+                }, { passive: false });
+
+                resetBtn.addEventListener('click', () => {
+                    camRadius = 13.8;
+                    camTheta = 0.38;
+                    camPhi = 1.24;
+                    updateCameraPosition();
+                });
+
+                // Renderer
+                let renderer;
+                try {
+                    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+                    renderer.setSize(width, height);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                    renderer.toneMappingExposure = 1.15;
+                    container.appendChild(renderer.domElement);
+                } catch (err) {
+                    errBanner.style.display = 'block';
+                    errBanner.innerHTML = '⚠️ WebGL is disabled or unsupported in your browser.';
+                    return;
+                }
+
+                // Studio Three-Point Lighting
+                const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.85);
+                scene.add(hemiLight);
+
+                const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+                keyLight.position.set(7, 12, 9);
+                scene.add(keyLight);
+
+                const rimLight = new THREE.DirectionalLight(
+                    type === 'UF' ? 0x00f0ff : (type === 'NF' ? 0xb84dff : 0x00ffa3),
+                    0.9
+                );
+                rimLight.position.set(-8, -6, -7);
+                scene.add(rimLight);
+
+                // Realistic Multi-Layer Membrane Architecture
+                const membraneGroup = new THREE.Group();
+                scene.add(membraneGroup);
+
+                const memHeight = 6.2;
+                const memDepth = 6.2;
+                const poreCenters = [];
+
+                if (type === 'UF' || type === 'NF') {
+                    const gridCount = type === 'UF' ? 4 : 7;
+                    const spacing = memHeight / gridCount;
+                    const holeRadius = type === 'UF' ? 0.44 : 0.21;
+                    const skinThickness = type === 'UF' ? 0.35 : 0.45;
+
+                    // 1. Active Selective Skin Layer (Perforated with beveled pores)
+                    const shape = new THREE.Shape();
+                    shape.moveTo(-memDepth / 2, -memHeight / 2);
+                    shape.lineTo(memDepth / 2, -memHeight / 2);
+                    shape.lineTo(memDepth / 2, memHeight / 2);
+                    shape.lineTo(-memDepth / 2, memHeight / 2);
+                    shape.closePath();
+
+                    for (let i = 0; i < gridCount; i++) {
+                        for (let j = 0; j < gridCount; j++) {
+                            const py = -memHeight / 2 + spacing * (j + 0.5);
+                            const pz = -memDepth / 2 + spacing * (i + 0.5);
+                            poreCenters.push({ y: py, z: pz });
+
+                            const hole = new THREE.Path();
+                            hole.absarc(pz, py, holeRadius, 0, Math.PI * 2, false);
+                            shape.holes.push(hole);
+                        }
+                    }
+
+                    const memGeo = new THREE.ExtrudeGeometry(shape, {
+                        depth: skinThickness,
+                        bevelEnabled: true,
+                        bevelSegments: 3,
+                        steps: 1,
+                        bevelSize: 0.035,
+                        bevelThickness: 0.035
+                    });
+                    memGeo.center();
+                    memGeo.rotateY(Math.PI / 2);
+
+                    const memColor = type === 'UF' ? 0x00d8f5 : 0xa855f7;
+                    const memMat = new THREE.MeshPhysicalMaterial({
+                        color: memColor,
+                        roughness: 0.22,
+                        metalness: 0.08,
+                        clearcoat: 0.85,
+                        clearcoatRoughness: 0.15,
+                        transparent: true,
+                        opacity: 0.86,
+                        side: THREE.DoubleSide
+                    });
+
+                    const memMesh = new THREE.Mesh(memGeo, memMat);
+                    memMesh.position.x = -0.15;
+                    membraneGroup.add(memMesh);
+
+                    // 2. Inner Glowing Pore Sleeves (adds realistic depth inside each channel)
+                    const sleeveGeo = new THREE.CylinderGeometry(holeRadius * 0.98, holeRadius * 0.98, skinThickness + 0.08, 18, 1, true);
+                    sleeveGeo.rotateZ(Math.PI / 2);
+                    const sleeveMat = new THREE.MeshBasicMaterial({
+                        color: type === 'UF' ? 0x7dd3fc : 0xe9d5ff,
+                        transparent: true,
+                        opacity: 0.35,
+                        side: THREE.DoubleSide
+                    });
+
+                    poreCenters.forEach(p => {
+                        const sleeve = new THREE.Mesh(sleeveGeo, sleeveMat);
+                        sleeve.position.set(-0.15, p.y, p.z);
+                        membraneGroup.add(sleeve);
+                    });
+
+                    // 3. Asymmetric Sub-Layer Support Backing (realistic industrial UF/NF structure)
+                    const backingGeo = new THREE.BoxGeometry(0.45, memHeight, memDepth);
+                    const backingMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x1e293b,
+                        roughness: 0.7,
+                        transparent: true,
+                        opacity: 0.32,
+                        wireframe: true
+                    });
+                    const backingMesh = new THREE.Mesh(backingGeo, backingMat);
+                    backingMesh.position.x = 0.32;
+                    membraneGroup.add(backingMesh);
+
+                } else if (type === 'RO') {
+                    // Realistic 3-Layer Thin-Film Composite (TFC) RO Membrane
+                    // Layer 1: Dense Cross-Linked Polyamide Barrier Skin (X = -0.25)
+                    const polyGeo = new THREE.BoxGeometry(0.24, memHeight, memDepth);
+                    const polyMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x00ffa3,
+                        roughness: 0.12,
+                        metalness: 0.05,
+                        clearcoat: 1.0,
+                        clearcoatRoughness: 0.08,
+                        transparent: true,
+                        opacity: 0.85
+                    });
+                    const polyLayer = new THREE.Mesh(polyGeo, polyMat);
+                    polyLayer.position.x = -0.25;
+                    membraneGroup.add(polyLayer);
+
+                    // Layer 2: Microporous Polysulfone Interlayer (X = 0.08)
+                    const psfGeo = new THREE.BoxGeometry(0.38, memHeight, memDepth);
+                    const psfMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x38bdf8,
+                        roughness: 0.45,
+                        transparent: true,
+                        opacity: 0.28
+                    });
+                    const psfLayer = new THREE.Mesh(psfGeo, psfMat);
+                    psfLayer.position.x = 0.08;
+                    membraneGroup.add(psfLayer);
+
+                    // Layer 3: Structural Non-Woven Polyester Support Web (X = 0.48)
+                    const webGeo = new THREE.BoxGeometry(0.42, memHeight, memDepth);
+                    const webMat = new THREE.MeshStandardMaterial({
+                        color: 0x64748b,
+                        wireframe: true,
+                        transparent: true,
+                        opacity: 0.42
+                    });
+                    const webLayer = new THREE.Mesh(webGeo, webMat);
+                    webLayer.position.x = 0.48;
+                    membraneGroup.add(webLayer);
+                }
+
+                // Stainless/Acrylic Pressure Vessel Housing Rails
+                const chamberLength = 14.0;
+                const frameGeo = new THREE.BoxGeometry(chamberLength, memHeight + 0.15, memDepth + 0.15);
+                const edges = new THREE.EdgesGeometry(frameGeo);
+                const frameLine = new THREE.LineSegments(
+                    edges,
+                    new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.5 })
+                );
+                scene.add(frameLine);
+
+                // Subtle Flow Streamline Guides inside the Chamber
+                const streamMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12 });
+                for (let s = 0; s < 10; s++) {
+                    const sy = (Math.random() - 0.5) * (memHeight - 0.8);
+                    const sz = (Math.random() - 0.5) * (memDepth - 0.8);
+                    const pts = [new THREE.Vector3(-6.8, sy, sz), new THREE.Vector3(6.8, sy, sz)];
+                    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), streamMat);
+                    scene.add(line);
+                }
+
+                // Realistic Molecular Particle System
+                const particles = [];
+
+                function canPass(pType) {
+                    if (type === 'UF') return pType === 'water' || pType === 'mono' || pType === 'di';
+                    if (type === 'NF') return pType === 'water' || pType === 'mono';
+                    if (type === 'RO') return pType === 'water';
+                    return false;
+                }
+
+                function findNearestPore(y, z) {
+                    if (poreCenters.length === 0) return { y, z };
+                    let best = poreCenters[0];
+                    let bestDist = Infinity;
+                    for (let i = 0; i < poreCenters.length; i++) {
+                        const dy = y - poreCenters[i].y;
+                        const dz = z - poreCenters[i].z;
+                        const d = dy * dy + dz * dz;
+                        if (d < bestDist) {
+                            bestDist = d;
+                            best = poreCenters[i];
+                        }
+                    }
+                    return best;
+                }
+
+                function spawnParticle(pType, initialX = null) {
+                    let mesh;
+                    if (pType === 'water') {
+                        mesh = createWaterMolecule();
+                    } else if (pType === 'mono') {
+                        mesh = createHydratedIon(0.11, 0.18, 0xf59e0b, 0xfde68a);
+                    } else if (pType === 'di') {
+                        mesh = createHydratedIon(0.17, 0.28, 0xa855f7, 0xe9d5ff);
+                    } else {
+                        mesh = createColloidCluster();
+                    }
+
+                    const x = initialX !== null ? initialX : -7.0 - Math.random() * 3.5;
+                    const y = (Math.random() - 0.5) * (memHeight - 1.0);
+                    const z = (Math.random() - 0.5) * (memDepth - 1.0);
+
+                    mesh.position.set(x, y, z);
+                    mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+                    scene.add(mesh);
+
+                    particles.push({
+                        mesh,
+                        type: pType,
+                        passes: canPass(pType),
+                        speed: 0.044 + Math.random() * 0.024,
+                        state: 'approaching',
+                        targetPore: null,
+                        vy: 0,
+                        vz: 0,
+                        rotSpeed: (Math.random() - 0.5) * 0.04,
+                        wobbleOffset: Math.random() * Math.PI * 2
+                    });
+                }
+
+                for (let i = 0; i < 85; i++) spawnParticle('water', -7.0 + Math.random() * 13.0);
+                for (let i = 0; i < 20; i++) spawnParticle('mono', -7.0 + Math.random() * 6.2);
+                for (let i = 0; i < 15; i++) spawnParticle('di', -7.0 + Math.random() * 6.2);
+                for (let i = 0; i < 9; i++) spawnParticle('colloid', -7.0 + Math.random() * 6.2);
+
+                const clock = new THREE.Clock();
+
+                function resetParticle(p) {
+                    p.state = 'approaching';
+                    p.targetPore = null;
+                    p.mesh.position.set(
+                        -7.0 - Math.random() * 2.2,
+                        (Math.random() - 0.5) * (memHeight - 1.0),
+                        (Math.random() - 0.5) * (memDepth - 1.0)
+                    );
+                }
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    const time = clock.getElapsedTime();
+
+                    if (!isPaused) {
+                        particles.forEach((p) => {
+                            const currentSpeed = p.speed * pressureMultiplier;
+                            p.mesh.rotation.x += p.rotSpeed;
+                            p.mesh.rotation.y += p.rotSpeed;
+
+                            if (p.state === 'approaching') {
+                                p.mesh.position.x += currentSpeed;
+                                p.mesh.position.y += Math.sin(time * 3 + p.wobbleOffset) * 0.004;
+                                p.mesh.position.z += Math.cos(time * 3 + p.wobbleOffset) * 0.004;
+
+                                // Funnel passing particles toward nearest pore channel in UF/NF
+                                if (p.passes && (type === 'UF' || type === 'NF') && p.mesh.position.x > -1.4) {
+                                    if (!p.targetPore) {
+                                        p.targetPore = findNearestPore(p.mesh.position.y, p.mesh.position.z);
+                                    }
+                                    p.mesh.position.y += (p.targetPore.y - p.mesh.position.y) * 0.08;
+                                    p.mesh.position.z += (p.targetPore.z - p.mesh.position.z) * 0.08;
+                                }
+
+                                if (p.mesh.position.x >= -0.38) {
+                                    if (p.passes) {
+                                        p.state = 'permeating';
+                                    } else {
+                                        p.state = 'rejected';
+                                        const angle = Math.atan2(p.mesh.position.y, p.mesh.position.z) + (Math.random() - 0.5) * 0.55;
+                                        p.vy = Math.sin(angle) * 0.038;
+                                        p.vz = Math.cos(angle) * 0.038;
+                                    }
+                                }
+                            } else if (p.state === 'permeating') {
+                                const matrixDrag = (p.mesh.position.x < 0.65) ? 0.52 : 1.05;
+                                p.mesh.position.x += currentSpeed * matrixDrag;
+
+                                if (p.mesh.position.x > 7.0) {
+                                    resetParticle(p);
+                                }
+                            } else if (p.state === 'rejected') {
+                                // Tangential cross-flow rejection sweep
+                                p.mesh.position.x -= currentSpeed * 0.36;
+                                p.mesh.position.y += p.vy * pressureMultiplier;
+                                p.mesh.position.z += p.vz * pressureMultiplier;
+
+                                if (
+                                    Math.abs(p.mesh.position.y) > memHeight / 2 ||
+                                    Math.abs(p.mesh.position.z) > memDepth / 2 ||
+                                    p.mesh.position.x < -7.0
+                                ) {
+                                    resetParticle(p);
+                                }
+                            }
+                        });
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+
+                // Auto-adjust WebGL renderer when entering/exiting Full Screen or resizing
+                const resizeObserver = new ResizeObserver(() => {
+                    const w = container.clientWidth;
+                    const h = container.clientHeight;
+                    if (w > 0 && h > 0) {
+                        camera.aspect = w / h;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(w, h);
+                    }
+                });
+                resizeObserver.observe(container);
+            }
+
+            createFiltrationScene('canvas-uf', 'pressure-uf', 'pause-uf', 'reset-uf', 'flux-uf', 'err-uf', 'UF');
+            createFiltrationScene('canvas-nf', 'pressure-nf', 'pause-nf', 'reset-nf', 'flux-nf', 'err-nf', 'NF');
+            createFiltrationScene('canvas-ro', 'pressure-ro', 'pause-ro', 'reset-ro', 'flux-ro', 'err-ro', 'RO');
+        });
+    </script>
+</body>
+</html>
